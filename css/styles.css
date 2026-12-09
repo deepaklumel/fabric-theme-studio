@@ -1127,6 +1127,8 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
 .pt-slider-val{font-weight:700;font-size:13px;color:var(--text-color)}
 .pt-bar{position:relative;width:80px;height:4px;background:var(--out2);border-radius:2px;display:inline-block;vertical-align:middle;margin-right:6px}
 .pt-bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--p1);border-radius:2px}
+/* Table layout: the Check List bar fills with the Accent, like the sliders and checkboxes beside it. */
+#ptTable .pt-bar-fill{background:var(--struct-accent)}
 .pt-pill{display:inline-flex;align-items:center;line-height:1;padding:5px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px;white-space:nowrap}
 /* Grid tag (Figma "Base Endorsement"): 16px tall, fully rounded, regular
    10px text on the solid category (Primary) colour; text is that colour's
