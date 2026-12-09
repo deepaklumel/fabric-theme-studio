@@ -1068,6 +1068,20 @@ table.pt tbody tr{cursor:pointer}
 table.pt tbody tr.is-selected td{box-shadow:inset 0 1px var(--struct-accent),inset 0 -1px var(--struct-accent)}
 table.pt tbody tr.is-selected td:first-child{box-shadow:inset 1px 0 var(--struct-accent),inset 0 1px var(--struct-accent),inset 0 -1px var(--struct-accent)}
 table.pt tbody tr.is-selected td:last-child{box-shadow:inset -1px 0 var(--struct-accent),inset 0 1px var(--struct-accent),inset 0 -1px var(--struct-accent)}
+/* Table layout: the row checkbox and Task Name columns are pinned while the
+   grid scrolls sideways. Collapsed borders don't travel with sticky cells,
+   so pinned cells draw their lines as inset shadows: gridlines in Outline 2,
+   and the edge of the pinned area (right of Task Name) in Outline 1. Body
+   cells lay Background (subtleFill) over the element background so nothing
+   shows through a see-through fill. */
+#ptTable :is(th,td):nth-child(-n+2){position:sticky;left:0;z-index:2;border-right:0;border-bottom:0}
+#ptTable :is(th,td):nth-child(2){left:var(--pt-pin1,36px)}
+#ptTable thead th:nth-child(-n+2){z-index:3}
+#ptTable tbody td:nth-child(-n+2){background:linear-gradient(var(--struct-subtle),var(--struct-subtle)),var(--el-bg)}
+#ptTable :is(th,td):first-child{box-shadow:inset -1px 0 var(--out2),inset 0 -1px var(--out2)}
+#ptTable :is(th,td):nth-child(2){box-shadow:inset -1px 0 var(--out1),inset 0 -1px var(--out2)}
+#ptTable tbody tr.is-selected td:first-child{box-shadow:inset 1px 0 var(--struct-accent),inset 0 1px var(--struct-accent),inset 0 -1px var(--struct-accent),inset -1px 0 var(--out2)}
+#ptTable tbody tr.is-selected td:nth-child(2){box-shadow:inset 0 1px var(--struct-accent),inset 0 -1px var(--struct-accent),inset -1px 0 var(--out1)}
 /* PowerTable — Hierarchy and Crosstab layouts. Tree cell: 16px indent
    per level, chevron and child count in the icon colour (PowerTable's
    HierarchyDisplayCell). Crosstab: date-range bar, four header rows

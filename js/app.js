@@ -1311,6 +1311,12 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
     body.appendChild(tr);
   });
 
+  // Pinned columns: the row checkbox and Task Name stay put while the grid
+  // scrolls sideways. Task Name pins right after the checkbox column, so its
+  // left offset is that column's measured width (kept in --pt-pin1).
+  const pin1=headRow.cells[0],table=headRow.closest('table');
+  new ResizeObserver(()=>{const w=pin1.offsetWidth;if(w)table.style.setProperty('--pt-pin1',w+'px');}).observe(pin1);
+
   // Row selection: the row checkbox (or a click anywhere else on the
   // row) toggles it; the header checkbox selects or clears every row
   // and shows Fluent's "mixed" state when only some are selected.
