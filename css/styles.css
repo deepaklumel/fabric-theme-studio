@@ -1126,9 +1126,8 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
 .pt-slider-handle{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--struct-accent);box-shadow:0 0 0 2px var(--canvas-bg),0 0 0 3px var(--out2);transform:translate(-50%,-50%)}
 .pt-slider-val{font-weight:700;font-size:13px;color:var(--text-color)}
 .pt-bar{position:relative;width:80px;height:4px;background:var(--out2);border-radius:2px;display:inline-block;vertical-align:middle;margin-right:6px}
-.pt-bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--p1);border-radius:2px}
-/* Table layout: the Check List bar fills with the Accent, like the sliders and checkboxes beside it. */
-#ptTable .pt-bar-fill{background:var(--struct-accent)}
+/* Check List (Table) and Progress (Kanban) bars fill with the Accent, like the sliders and checkboxes. */
+.pt-bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--struct-accent);border-radius:2px}
 .pt-pill{display:inline-flex;align-items:center;line-height:1;padding:5px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px;white-space:nowrap}
 /* Grid tag (Figma "Base Endorsement"): 16px tall, fully rounded, regular
    10px text on the solid category (Primary) colour; text is that colour's
@@ -1138,8 +1137,8 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
 .pt-logo{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#fff;flex:none;font-family:var(--font-family)}
 
 /* PowerTable — Kanban layout. Card chrome (bg/border/shadow/radius)
-   reuses the .visual element tokens; progress bar reuses the same
-   --p1/--out2 slider tokens. Stack-status and priority pill colours
+   reuses the .visual element tokens; the progress bar is Accent on an
+   Outline 2 track, like the Table's sliders. Stack-status and priority pill colours
    are provisional pending confirmation — see chat. */
 .pt-kanban-wrap{flex:1;min-height:0;overflow:auto;background:var(--canvas-bg)}
 .pt-kanban{display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px}
