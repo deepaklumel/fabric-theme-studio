@@ -5,7 +5,7 @@
 <meta name="description" content="Design, check, and share one theme for every sheet in a Fabric Planning workspace: Intelligence, Planning, and PowerTable.">
 <title>Fabric Planning Theme Studio</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/styles.css?v=20261209a">
+<link rel="stylesheet" href="css/styles.css?v=20261209b">
 
 
 <!-- ── Item header (the app's own title bar) ── -->
@@ -619,16 +619,12 @@
           </section>
 
           <section class="page-canvas" style="overflow:auto;display:none" id="planTreeView">
-            <!-- Old / New: the earlier Planning tree visual and the 2025–26 redesign
-                 (Figma "Planning - Tree view 25-26"), side by side on one page. -->
-            <div class="ptv-switch" role="tablist" aria-label="Tree version">
-              <button type="button" role="tab" class="ptv-tab" data-ver="old" aria-selected="false">Old</button>
-              <button type="button" role="tab" class="ptv-tab" data-ver="new" aria-selected="true">New</button>
-            </div>
-            <div class="plan-tree-wrap" data-ver="old" hidden>
+            <!-- Two Planning tree visuals share this canvas: the Measure tree and the
+                 Row tree (Figma "Planning - Tree view 25-26"). The Explorer picks one. -->
+            <div class="plan-tree-wrap" data-ver="measure">
               <div class="plan-tree" id="planTree"></div>
             </div>
-            <div class="nt" data-ver="new">
+            <div class="nt" data-ver="row" hidden>
               <div class="nt-head">
                 <div class="nt-chips" id="ntChips"></div>
                 <button type="button" class="nt-iconbtn" aria-label="More options" tabindex="-1">
@@ -972,7 +968,8 @@
         <div class="menu pt-layout-drop" id="planLayoutDrop" role="menu">
           <button data-ic="layoutHierarchy" class="menu-item pt-layout-opt active" data-layout="matrix" role="menuitemradio"><span class="mi-check"><i data-icon="checkmark16"></i></span><i data-icon="layoutHierarchy16" class="mi-icon"></i><span class="mi-label">Hierarchy</span></button>
           <button data-ic="layoutTable" class="menu-item pt-layout-opt" data-layout="table" role="menuitemradio"><span class="mi-check"><i data-icon="checkmark16"></i></span><i data-icon="layoutTable16" class="mi-icon"></i><span class="mi-label">Table</span></button>
-          <button data-ic="layoutTree" class="menu-item pt-layout-opt" data-layout="tree" role="menuitemradio"><span class="mi-check"><i data-icon="checkmark16"></i></span><i data-icon="layoutTree16" class="mi-icon"></i><span class="mi-label">Tree</span></button>
+          <button data-ic="layoutTree" class="menu-item pt-layout-opt" data-layout="tree" role="menuitemradio"><span class="mi-check"><i data-icon="checkmark16"></i></span><i data-icon="layoutTree16" class="mi-icon"></i><span class="mi-label">Measure tree</span></button>
+          <button data-ic="layoutTree" class="menu-item pt-layout-opt" data-layout="rowtree" role="menuitemradio"><span class="mi-check"><i data-icon="checkmark16"></i></span><i data-icon="layoutTree16" class="mi-icon"></i><span class="mi-label">Row tree</span></button>
         </div>
       </div>
       <div class="pt-layout-pick cmd-pick" id="ptLayoutPick" style="display:none" data-priority="3">
@@ -989,4 +986,4 @@
       </div>
 </div>
 <script src="js/icons.js"></script>
-<script src="js/app.js?v=20261209a"></script>
+<script src="js/app.js?v=20261209b"></script>

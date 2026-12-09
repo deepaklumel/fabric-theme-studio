@@ -2189,7 +2189,7 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
   root.innerHTML=`<svg class="plan-tree-conn" width="${totalWidth}" height="${totalHeightPx}">${conns}</svg>${cards}`;
 })();
 
-/* ── Planning "Tree view" — New (2025–26 redesign) ──
+/* ── Planning Row tree (2025–26 redesign) ──
    Built from the Figma "Planning - Tree view 25-26" screen: simulation chips
    above the canvas, KPI node cards (title, variance arrow and %, value,
    sparkline; a footer with the variance or the formula), curved links,
@@ -2267,19 +2267,12 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
   const pins=document.getElementById('ntPins');
   if(pins)pins.innerHTML=PINS.map(p=>`<div class="nt-pin"><span class="nt-pin-l"><span class="nt-pin-n">${p.name}</span>${delta(p)}</span><span class="nt-pin-v">${p.value}</span></div>`).join('');
 
-  // Old / New switch: New is the default.
+  // Measure tree / Row tree: one canvas, two visuals; the Explorer picks one.
   const view=document.getElementById('planTreeView');
-  const tabs=[...view.querySelectorAll('.ptv-tab')];
-  function show(ver){
-    tabs.forEach(t=>{const on=t.dataset.ver===ver;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;});
+  window._planTreeVariant=function(ver){
     view.querySelectorAll(':scope>[data-ver]').forEach(p=>{p.hidden=p.dataset.ver!==ver;});
     requestAnimationFrame(()=>requestAnimationFrame(()=>{fit();if(window._zoomSync)window._zoomSync();if(window._refreshUsage)window._refreshUsage();}));
-  }
-  tabs.forEach(t=>{
-    t.addEventListener('click',()=>show(t.dataset.ver));
-    t.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const o=tabs.find(x=>x!==t);o.focus();show(o.dataset.ver);}});
-  });
-  show('new');
+  };
 })();
 
 /* ── Planning Table view — flattened Group>Category hierarchy with
@@ -2385,7 +2378,7 @@ function clampDropdown(btn,drop){
   const tableView=document.getElementById('planTableView');
   if(!pick||!btn||!drop||!matrixView||!treeView||!tableView)return;
 
-  const LABELS={matrix:'Hierarchy',tree:'Tree',table:'Table'};
+  const LABELS={matrix:'Hierarchy',tree:'Measure tree',rowtree:'Row tree',table:'Table'};
   window._planShowLayoutPicker=function(show){
     pick.style.display=show?'block':'none';
   };
@@ -2395,7 +2388,8 @@ function clampDropdown(btn,drop){
     const activeOpt=drop.querySelector('.pt-layout-opt.active');
     if(activeOpt&&icon&&activeOpt.dataset.ic)icon.innerHTML=window.icon(activeOpt.dataset.ic);
     matrixView.style.display=name==='matrix'?'flex':'none';
-    treeView.style.display=name==='tree'?'flex':'none';
+    treeView.style.display=name==='tree'||name==='rowtree'?'flex':'none';
+    if(name==='tree'||name==='rowtree')window._planTreeVariant(name==='rowtree'?'row':'measure');
     tableView.style.display=name==='table'?'flex':'none';
     drop.classList.remove('open');
     requestAnimationFrame(()=>requestAnimationFrame(fit));
@@ -2714,7 +2708,7 @@ function clampDropdown(btn,drop){
     {id:'intelligence',label:'Intelligence',ic:'sheetIntel',leaves:['tplDashboard','tplBars','tplScatter','tplTrend'].map((ic,i)=>({key:String(i),label:'Template '+(i+1),ic}))
       .concat({key:'7',label:'Template 5',ic:'tplMix'},{key:'6',label:'Decomposition tree',ic:'decompTree'})},
     {id:'planning',label:'Planning',ic:'sheetPlan',leaves:[
-      {key:'matrix',label:'Hierarchy',ic:'layoutHierarchy'},{key:'table',label:'Table',ic:'layoutTable'},{key:'tree',label:'Tree',ic:'layoutTree'}]},
+      {key:'matrix',label:'Hierarchy',ic:'layoutHierarchy'},{key:'table',label:'Table',ic:'layoutTable'},{key:'tree',label:'Measure tree',ic:'layoutTree'},{key:'rowtree',label:'Row tree',ic:'layoutTree'}]},
     {id:'powertable',label:'PowerTable',ic:'sheetPT',leaves:[
       {key:'table',label:'Table',ic:'layoutTable'},{key:'hierarchy',label:'Hierarchy',ic:'layoutHierarchy'},{key:'crosstab',label:'Crosstab',ic:'layoutCrosstab'},{key:'gantt',label:'Gantt',ic:'layoutGantt'},{key:'ganttres',label:'Gantt resources',ic:'layoutGanttRes'},
       {key:'calendar',label:'Calendar',ic:'layoutCalendar'},{key:'kanban',label:'Kanban',ic:'layoutKanban'}]}
@@ -5708,7 +5702,7 @@ document.querySelectorAll('#pbtns .dbtn').forEach(b=>b.addEventListener('click',
   const VIEWS=[
     ['intelligence','0','Intelligence','Template 1','#pg0'],['intelligence','1','Intelligence','Template 2','#pg1'],
     ['intelligence','2','Intelligence','Template 3','#pg2'],['intelligence','3','Intelligence','Template 4','#pg3'],['intelligence','7','Intelligence','Template 5','#pg7'],['intelligence','6','Intelligence','Decomposition tree','#pg6'],
-    ['planning','matrix','Planning','Hierarchy','#planMatrixView'],['planning','table','Planning','Table','#planTableView'],['planning','tree','Planning','Tree','#planTreeView'],
+    ['planning','matrix','Planning','Hierarchy','#planMatrixView'],['planning','table','Planning','Table','#planTableView'],['planning','tree','Planning','Measure tree','#planTreeView>.plan-tree-wrap'],['planning','rowtree','Planning','Row tree','#planTreeView>.nt'],
     ['powertable','table','PowerTable','Table','#ptTableView'],['powertable','gantt','PowerTable','Gantt','#ptGanttView'],['powertable','ganttres','PowerTable','Gantt resources','#ptGanttResView'],
     ['powertable','calendar','PowerTable','Calendar','#ptCalendarView'],['powertable','kanban','PowerTable','Kanban','#ptKanbanView']
   ].map(([sheet,leaf,sheetName,layout,sel])=>({sheet,leaf,sheetName,layout,root:document.querySelector(sel)}));
