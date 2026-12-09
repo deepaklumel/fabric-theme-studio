@@ -892,10 +892,14 @@ textarea.ntm-input{height:auto;padding:6px 12px;resize:none;font:400 14px/20px v
 
 /* Dashboard elements */
 /* Page header container = the theme's Header (elements.header.*): background, border, icon colour. */
-/* PowerTable and Planning are sheets, not report pages: the canvas fills the
-   stage at real size on the canvas background — no page header, no wallpaper
-   behind it, no page border/radius/shadow. Only Intelligence is a report page. */
-.stage.sheet-fill{padding:0;background:var(--canvas-bg)}
+/* PowerTable and Planning are sheets, not report pages: one background that
+   fills the stage at real size — no page header, no wallpaper, no page
+   border/radius/shadow. Only Intelligence is a report page.
+   That one background is the Element background (white in light themes):
+   a sheet can also sit inside an Intelligence report as an element, so it
+   follows the element, not the page canvas. Re-pointing --canvas-bg here
+   moves every sheet surface (grid, tree, Gantt, Kanban, calendar…) with it. */
+.stage.sheet-fill{--canvas-bg:var(--el-bg);padding:0;background:var(--el-bg)}
 /* A report page lets card shadows spill past its edge onto the wallpaper
    (the pages clip content themselves); sheets keep clipping. */
 .stage:not(.sheet-fill) .report{overflow:visible}
@@ -1350,7 +1354,7 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
    code: UX-Plan-Matrix matrix-tree), mapped to theme variables as in the
    "Proposed" frames on the Tree View Figma Themes page. "Subtle Fill" is
    the Structural UI name for structuralColors.background (see buildColors()).
-     main_color (tree canvas) ............. page.canvas.background   (--canvas-bg)
+     main_color (tree canvas) ............. elements.background (sheets re-point --canvas-bg to --el-bg)
      header_kpi.background_color (head) ... elements.background      (--el-bg)
      header_kpi.font_color / font_color ... typography.color         (--text-color)
      background (nodes with simulation) ... elements.background      (--el-bg)

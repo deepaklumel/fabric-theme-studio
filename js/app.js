@@ -2194,8 +2194,7 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
    above the canvas, KPI node cards (title, variance arrow and %, value,
    sparkline; a footer with the variance or the formula), curved links,
    pinned-measure cards and a status bar below. Every colour is a theme role:
-     canvas ............................... page canvas background (--canvas-bg)
-     chips, node cards, pins, search ...... element background (--el-bg)
+     canvas, chips, node cards, pins ...... element background (--el-bg; sheets use it as their one background)
      chip and button outlines, links ...... outline 1 (--out1); header/status dividers outline 2 (--out2)
      pin strip and status bar ............. structural background (--struct-bg)
      titles and values .................... Text primary (--text-color)
@@ -5194,7 +5193,7 @@ function showPage(idx){
   }
   const active=()=>all.find(z=>z.viewport.getClientRects().length&&z.viewport.clientWidth);
   // The control sits 16px above the bottom of the zoomable area, so it clears
-  // anything docked below a tree (the New Planning tree's pins and status bar).
+  // anything docked below a tree (the Planning Row tree's pins and status bar).
   function place(z){
     const host=ctl.offsetParent;if(!host)return;
     const gap=host.getBoundingClientRect().bottom-z.viewport.getBoundingClientRect().bottom;
@@ -5333,14 +5332,14 @@ document.querySelectorAll('#pbtns .dbtn').forEach(b=>b.addEventListener('click',
     'colors|Primary':{sheets:[I,P,T_],tokens:['p1','p2','p3','p4','p5','p6','p7','p8'],note:'Intelligence uses Primary 1–2 (totals and highlights; category charts take Series), PowerTable 1–4, Planning Primary 1.'},
     'colors|Series':{sheets:[I],tokens:CHART_TOKENS('s'),note:'Charts split by category take Series 1, 2, 3… in order.'},
     'colors|Measures':{sheets:[I],tokens:CHART_TOKENS('m'),note:'Charts split by measure, such as AC, Plan and Prior year lines.'},
-    'colors|Structural':{sheets:[I,P,T_],tokens:['out1','out2','struct-bg','struct-icon','struct-accent','struct-subtle'],note:'On Planning sheets, Accent appears only in the New tree (comment icon).'},
-    'colors|Semantic':{sheets:[I,P],tokens:['pos','neg','neu'],note:'Neutral is used on Intelligence and in the New Planning tree (flat trends).'},
-    'page|Canvas background':{sheets:[I,P,T_],tokens:['@report']},
+    'colors|Structural':{sheets:[I,P,T_],tokens:['out1','out2','struct-bg','struct-icon','struct-accent','struct-subtle'],note:'On Planning sheets, Accent appears only in the Row tree (comment icon).'},
+    'colors|Semantic':{sheets:[I,P],tokens:['pos','neg','neu'],note:'Neutral is used on Intelligence and in the Planning Row tree (flat trends).'},
+    'page|Canvas background':{sheets:[I],tokens:['@report'],note:'Planning and PowerTable sheets use the Element background instead.'},
     'page|Wallpaper':{sheets:[I],tokens:['@stage']},
     'page|Canvas border':{sheets:[I],tokens:['@report']},
     'page|Corner radius':{sheets:[I],tokens:['@report']},
     'page|Shadow':{sheets:[I],tokens:['@report']},
-    'visuals|Background':{sheets:[I,P,T_],tokens:['el-bg']},
+    'visuals|Background':{sheets:[I,P,T_],tokens:['el-bg'],note:'On Planning and PowerTable it is the whole sheet background.'},
     'visuals|Border':{sheets:[I,T_],tokens:['el-border-color','el-border-w']},
     'visuals|Corner radius':{sheets:[I,T_],tokens:['el-radius']},
     'visuals|Shadow':{sheets:[I],tokens:['el-shadow']},
@@ -7234,6 +7233,10 @@ $('#exportShareUrl').addEventListener('click',()=>{
       {name:'Positive on canvas',fg:c.semantic.positive,bg:canvasBg,size:'large',set:setSem('positive')},
       {name:'Negative on canvas',fg:c.semantic.negative,bg:canvasBg,size:'large',set:setSem('negative')},
       {name:'Neutral on canvas',fg:c.semantic.neutral,bg:canvasBg,size:'large',set:setSem('neutral')},
+      // Planning and PowerTable sheets sit on the element background.
+      {name:'Positive on element background',fg:c.semantic.positive,bg:elBg,size:'large',set:setSem('positive')},
+      {name:'Negative on element background',fg:c.semantic.negative,bg:elBg,size:'large',set:setSem('negative')},
+      {name:'Neutral on element background',fg:c.semantic.neutral,bg:elBg,size:'large',set:setSem('neutral')},
     ];
 
     let pass=0,fail=0;
