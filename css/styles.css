@@ -1111,11 +1111,9 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
 .pt-bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--p1);border-radius:2px}
 .pt-pill{display:inline-flex;align-items:center;line-height:1;padding:5px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px;white-space:nowrap}
 /* Grid tag (Figma "Base Endorsement"): 16px tall, fully rounded, regular
-   10px text on the category colour at 20% opacity. The tint is a real
-   child layer, not color-mix, so the canvas colour picker still finds
-   the Primary colour it comes from. */
-.pt-tag{position:relative;isolation:isolate;height:16px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:20px;font-size:10px;font-weight:400;line-height:16px;color:var(--text-color)}
-.pt-tag-bg{position:absolute;inset:0;border-radius:inherit;opacity:.2;z-index:-1}
+   10px text on the solid category (Primary) colour; text is that colour's
+   black-or-white text colour (--pN-text), set inline with the fill. */
+.pt-tag{height:16px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:20px;font-size:10px;font-weight:400;line-height:16px}
 .pt-btn{display:inline-flex;padding:2px 12px;border-radius:6px;background:var(--struct-accent);color:var(--struct-accent-text);font-size:11.5px;font-weight:600;cursor:pointer;border:none;font-family:var(--font-family)}
 .pt-logo{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#fff;flex:none;font-family:var(--font-family)}
 

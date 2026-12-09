@@ -1248,10 +1248,10 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
   }
   const FLAG='🇮🇳';
 
-  // Tag pill: the category's primary colour at 20% behind regular text,
-  // as in the Figma grid's tags.
+  // Tag pill: solid primary colour with its own black-or-white text colour,
+  // as in the Figma grid's tags (Base Endorsement).
   function pill(text,pIdx){
-    return `<span class="pt-pill pt-tag"><span class="pt-tag-bg" style="background:var(--p${pIdx})"></span>${text}</span>`;
+    return `<span class="pt-pill pt-tag" style="background:var(--p${pIdx});color:var(--p${pIdx}-text)">${text}</span>`;
   }
   function stars(n){
     let out='<span class="pt-stars">';
