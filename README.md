@@ -1,6 +1,6 @@
 # Fabric Planning Theme Studio
 
-Design, check, and share one theme for every sheet in a Fabric Planning workspace. A single theme is previewed live on sample **Intelligence** reports, **Planning** sheets (Hierarchy, Table, Tree), and **PowerTable** layouts (Table, Gantt, Gantt resources, Calendar, Kanban).
+Design, check, and share one theme for every sheet in a Fabric Planning workspace. A single theme is previewed live on sample **Intelligence** reports, **Planning** sheets (Hierarchy, Table, Tree: Old and New), and **PowerTable** layouts (Table, Gantt, Gantt resources, Calendar, Kanban).
 
 Live: https://deepaklumel.github.io/fabric-theme-studio/
 

@@ -2189,6 +2189,99 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
   root.innerHTML=`<svg class="plan-tree-conn" width="${totalWidth}" height="${totalHeightPx}">${conns}</svg>${cards}`;
 })();
 
+/* ── Planning "Tree view" — New (2025–26 redesign) ──
+   Built from the Figma "Planning - Tree view 25-26" screen: simulation chips
+   above the canvas, KPI node cards (title, variance arrow and %, value,
+   sparkline; a footer with the variance or the formula), curved links,
+   pinned-measure cards and a status bar below. Every colour is a theme role:
+     canvas ............................... page canvas background (--canvas-bg)
+     chips, node cards, pins, search ...... element background (--el-bg)
+     chip and button outlines, links ...... outline 1 (--out1); header/status dividers outline 2 (--out2)
+     pin strip and status bar ............. structural background (--struct-bg)
+     titles and values .................... Text primary (--text-color)
+     %, footer, search placeholder ........ Text secondary (--text-secondary)
+     icons, collapse chevron .............. structural icon (--struct-icon)
+     comment icon, selected measure ....... structural accent (--struct-accent)
+     up / down / flat (arrow, sparkline,
+       footer status line) ................ semantic positive / negative / neutral
+   Node shadow: two layers in Text primary, like the old tree. */
+(function(){
+  const root=document.getElementById('planTreeNew');
+  if(!root)return;
+  const UP='pos',DOWN='neg',FLAT='neu';
+  const NODES=[
+    {id:'rev',name:'Revenue',value:'$306.6m',pct:'21.3%',dir:DOWN,foot:{formula:'Copper Sold * Copper Price * Conversion'},
+      spark:[6,7,5,8,7,9,6,10,8,11,9,12,8,10,9,13,11,12],x:0,y:163,kids:['sold','price','conv']},
+    {id:'sold',name:'Copper Sold',value:'69,546t',pct:'5.0%',dir:UP,foot:{text:'+64t (0.1%) Variance',comment:true},
+      spark:[3,4,4,6,7,6,8,9,8,10,9,10,11,10,11,11,10,11],x:336,y:0},
+    {id:'price',name:'Copper Price',value:'$2.00/lb',pct:'21.3%',dir:DOWN,foot:{formula:'LME Spot * Contract Premium'},
+      spark:[5,6,4,7,6,8,5,9,7,10,8,11,7,9,8,12,10,11],x:336,y:163},
+    {id:'conv',name:'Conversion',value:'2,205 lb/t',pct:'0.0%',dir:FLAT,foot:{text:'+0lb (0.0%) Variance'},
+      spark:[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],x:336,y:326}
+  ];
+  const CHIPS=[{name:'Copper Sold',value:'66,069t',pct:'5%',dir:UP},{name:'Copper Price',value:'2.00',pct:'21.3%',dir:DOWN}];
+  const PINS=[{name:'Net Profit',value:'($26.3m)',pct:'146.3%',dir:DOWN},{name:'Revenue',value:'$306.6M',pct:'21.3%',dir:DOWN},
+    {name:'Copper Sold',value:'69,546t',pct:'0.5%',dir:UP},{name:'C1 Cash Cost...',value:'$2.05/lb',pct:'0.6%',dir:DOWN}];
+  const W=256,H=96,PAD=24;
+  const arrow=d=>d===FLAT?'':`<svg class="nt-arrow nt-${d}" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${d===UP?'<path d="M6 10V2.5M2.75 5.5 6 2.25 9.25 5.5"/>':'<path d="M6 2v7.5M2.75 6.5 6 9.75 9.25 6.5"/>'}</svg>`;
+  const delta=x=>`<span class="nt-delta">${arrow(x.dir)}<span>${x.pct}</span></span>`;
+  // Sparkline: 104×42 box, line in the variance colour over a fading area of the same colour.
+  function spark(n){
+    const w=104,h=42,v=n.spark,mn=Math.min(...v),mx=Math.max(...v),rng=mx-mn||1;
+    const pts=v.map((y,i)=>[i*w/(v.length-1),mx===mn?h*.35:4+(1-(y-mn)/rng)*(h-8)]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const id='ntg-'+n.id;
+    return `<svg class="nt-spark nt-${n.dir}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="nt-stop-a"/><stop offset="1" class="nt-stop-b"/></linearGradient></defs>
+      <path d="${line} L${w} ${h} L0 ${h} Z" fill="url(#${id})"/><path d="${line}" class="nt-line"/></svg>`;
+  }
+  const FX='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/><path d="M4 4.5h4M4 7.5h2.5"/></svg>';
+  const MORE='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="8" cy="3.75" r="1.05"/><circle cx="8" cy="8" r="1.05"/><circle cx="8" cy="12.25" r="1.05"/></svg>';
+  const COMMENT='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/><path d="M5 6h6M5 8.25h4" stroke-linecap="round"/></svg>';
+  function card(n){
+    const f=n.foot;
+    const foot=f.formula?`<span class="nt-ftxt nt-formula">${FX}<span>${f.formula}</span></span>`:`<span class="nt-ftxt">${f.text}</span>`;
+    const chev=n.kids?`<span class="nt-chev" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3 4.5 6l3 3"/></svg></span>`:'';
+    return `<div class="nt-node" style="left:${n.x+PAD}px;top:${n.y+PAD}px" role="treeitem" aria-label="${n.name} ${n.value}">
+      <div class="nt-card nt-st-${n.dir}">
+        <div class="nt-top">
+          <div class="nt-main"><div class="nt-title"><span class="nt-name">${n.name}</span>${delta(n)}</div><div class="nt-value">${n.value}</div></div>
+          <div class="nt-chart">${spark(n)}</div>
+        </div>
+        <div class="nt-foot">${foot}<span class="nt-acts">${f.comment?`<span class="nt-comment">${COMMENT}</span>`:''}<span class="nt-more">${MORE}</span></span></div>
+      </div>${chev}
+    </div>`;
+  }
+  const by=Object.fromEntries(NODES.map(n=>[n.id,n]));
+  let links='';
+  NODES.forEach(n=>(n.kids||[]).forEach(k=>{
+    const c=by[k],x1=n.x+W+PAD,y1=n.y+H/2+PAD,x2=c.x+PAD,y2=c.y+H/2+PAD,mx=(x1+x2)/2;
+    links+=`<path d="M${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}"/>`;
+  }));
+  const tw=Math.max(...NODES.map(n=>n.x))+W+PAD*2,th=Math.max(...NODES.map(n=>n.y))+H+PAD*2;
+  root.style.width=tw+'px';root.style.height=th+'px';
+  root.innerHTML=`<svg class="nt-links" width="${tw}" height="${th}" aria-hidden="true">${links}</svg>${NODES.map(card).join('')}`;
+  root.setAttribute('role','tree');root.setAttribute('aria-label','Revenue driver tree');
+  const chips=document.getElementById('ntChips');
+  if(chips)chips.innerHTML=CHIPS.map(c=>`<span class="nt-chip"><span class="nt-chip-t">${c.name}: ${c.value}</span>${delta(c)}</span>`).join('');
+  const pins=document.getElementById('ntPins');
+  if(pins)pins.innerHTML=PINS.map(p=>`<div class="nt-pin"><span class="nt-pin-l"><span class="nt-pin-n">${p.name}</span>${delta(p)}</span><span class="nt-pin-v">${p.value}</span></div>`).join('');
+
+  // Old / New switch: New is the default.
+  const view=document.getElementById('planTreeView');
+  const tabs=[...view.querySelectorAll('.ptv-tab')];
+  function show(ver){
+    tabs.forEach(t=>{const on=t.dataset.ver===ver;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;});
+    view.querySelectorAll(':scope>[data-ver]').forEach(p=>{p.hidden=p.dataset.ver!==ver;});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{fit();if(window._zoomSync)window._zoomSync();if(window._refreshUsage)window._refreshUsage();}));
+  }
+  tabs.forEach(t=>{
+    t.addEventListener('click',()=>show(t.dataset.ver));
+    t.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const o=tabs.find(x=>x!==t);o.focus();show(o.dataset.ver);}});
+  });
+  show('new');
+})();
+
 /* ── Planning Table view — flattened Group>Category hierarchy with
    a ruler-like UI beside the table. */
 (function(){
@@ -2923,7 +3016,10 @@ function fit(){
 /* Planning tree opens "fit to view", like the tree visual's default: the
    whole hierarchy scales down (never up) to fit its area, centred. */
 function fitPlanTree(){
-  const tree=document.getElementById('planTree'),wrap=tree&&tree.closest('.plan-tree-wrap');
+  [['planTree','.plan-tree-wrap'],['planTreeNew','.nt-wrap']].forEach(([id,sel])=>fitTreeIn(document.getElementById(id),sel));
+}
+function fitTreeIn(tree,sel){
+  const wrap=tree&&tree.closest(sel);
   if(!wrap||!wrap.clientWidth)return;
   tree.style.zoom='';tree.style.transform='';
   const w=parseFloat(tree.style.width)||tree.offsetWidth,h=parseFloat(tree.style.height)||tree.offsetHeight;
@@ -5146,7 +5242,14 @@ function showPage(idx){
     all.push(z);return z;
   }
   const active=()=>all.find(z=>z.viewport.getClientRects().length&&z.viewport.clientWidth);
-  function sync(){const z=active();ctl.hidden=!z;if(z)showK(z.k);}
+  // The control sits 16px above the bottom of the zoomable area, so it clears
+  // anything docked below a tree (the New Planning tree's pins and status bar).
+  function place(z){
+    const host=ctl.offsetParent;if(!host)return;
+    const gap=host.getBoundingClientRect().bottom-z.viewport.getBoundingClientRect().bottom;
+    ctl.style.bottom=gap>1?Math.round(gap+16)+'px':'';
+  }
+  function sync(){const z=active();ctl.hidden=!z;if(z){showK(z.k);place(z);}}
   // Slider: log scale, bigger zoom higher up (+ sits on top)
   const PAD=6,toT=k=>(Math.log(k)-Math.log(MIN))/(Math.log(MAX)-Math.log(MIN));
   function showK(k){
@@ -5176,7 +5279,7 @@ function showPage(idx){
     z.k=1;z.tx=0;z.ty=0;z.apply();
     const s=z.viewport.getBoundingClientRect(),c=z.world.getBoundingClientRect();
     let b=null;
-    for(const el of z.world.querySelectorAll('.dt-node,.plan-tree')){
+    for(const el of z.world.querySelectorAll('.dt-node,.plan-tree,.nt-tree')){
       const r=el.getBoundingClientRect();if(!r.width)continue;
       b=b?{l:Math.min(b.l,r.left),t:Math.min(b.t,r.top),r:Math.max(b.r,r.right),b:Math.max(b.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom};
     }
@@ -5189,6 +5292,7 @@ function showPage(idx){
     z.tx=(s.left+s.width/2-c.left)/sc-cx/sc*k;z.ty=(s.top+s.height/2-c.top)/sc-cy/sc*k;
     z.apply();
   }
+  window._zoomSync=sync;
   document.getElementById('zoomIn').addEventListener('click',()=>{const z=active();if(z)z.zoomTo(z.k*STEP);});
   document.getElementById('zoomOut').addEventListener('click',()=>{const z=active();if(z)z.zoomTo(z.k/STEP);});
   document.getElementById('zoomFit').addEventListener('click',()=>{const z=active();if(z)fit(z);});
@@ -5197,6 +5301,8 @@ function showPage(idx){
   if(dt)make(dt,dt.querySelector('.zoom-world'));
   const pt=document.getElementById('planTree');
   if(pt){const w=document.createElement('div');w.className='zoom-world plan-zoom-world';pt.parentNode.insertBefore(w,pt);w.appendChild(pt);make(pt.closest('.plan-tree-wrap'),w);}
+  const nt=document.getElementById('planTreeNew');
+  if(nt){const w=document.createElement('div');w.className='zoom-world plan-zoom-world';nt.parentNode.insertBefore(w,nt);w.appendChild(nt);make(nt.closest('.nt-wrap'),w);}
   // For the edit layer: the zoomable tree under an element, if any
   window._zoomSync=sync;
   window._zoomAt=el=>{const v=el&&el.closest&&el.closest('.zoomable');return v?all[+v.dataset.zoomable]:null;};
@@ -5276,8 +5382,8 @@ document.querySelectorAll('#pbtns .dbtn').forEach(b=>b.addEventListener('click',
     'colors|Primary':{sheets:[I,P,T_],tokens:['p1','p2','p3','p4','p5','p6','p7','p8'],note:'Intelligence uses Primary 1–2 (totals and highlights; category charts take Series), PowerTable 1–4, Planning Primary 1.'},
     'colors|Series':{sheets:[I],tokens:CHART_TOKENS('s'),note:'Charts split by category take Series 1, 2, 3… in order.'},
     'colors|Measures':{sheets:[I],tokens:CHART_TOKENS('m'),note:'Charts split by measure, such as AC, Plan and Prior year lines.'},
-    'colors|Structural':{sheets:[I,P,T_],tokens:['out1','out2','struct-bg','struct-icon','struct-accent','struct-subtle'],note:'Accent isn’t used on Planning sheets.'},
-    'colors|Semantic':{sheets:[I,P],tokens:['pos','neg','neu'],note:'Neutral is used on Intelligence only.'},
+    'colors|Structural':{sheets:[I,P,T_],tokens:['out1','out2','struct-bg','struct-icon','struct-accent','struct-subtle'],note:'On Planning sheets, Accent appears only in the New tree (comment icon).'},
+    'colors|Semantic':{sheets:[I,P],tokens:['pos','neg','neu'],note:'Neutral is used on Intelligence and in the New Planning tree (flat trends).'},
     'page|Canvas background':{sheets:[I,P,T_],tokens:['@report']},
     'page|Wallpaper':{sheets:[I],tokens:['@stage']},
     'page|Canvas border':{sheets:[I],tokens:['@report']},

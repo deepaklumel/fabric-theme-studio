@@ -5,7 +5,7 @@
 <meta name="description" content="Design, check, and share one theme for every sheet in a Fabric Planning workspace: Intelligence, Planning, and PowerTable.">
 <title>Fabric Planning Theme Studio</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/styles.css?v=20261125a">
+<link rel="stylesheet" href="css/styles.css?v=20261209a">
 
 
 <!-- ── Item header (the app's own title bar) ── -->
@@ -619,8 +619,40 @@
           </section>
 
           <section class="page-canvas" style="overflow:auto;display:none" id="planTreeView">
-            <div class="plan-tree-wrap">
+            <!-- Old / New: the earlier Planning tree visual and the 2025–26 redesign
+                 (Figma "Planning - Tree view 25-26"), side by side on one page. -->
+            <div class="ptv-switch" role="tablist" aria-label="Tree version">
+              <button type="button" role="tab" class="ptv-tab" data-ver="old" aria-selected="false">Old</button>
+              <button type="button" role="tab" class="ptv-tab" data-ver="new" aria-selected="true">New</button>
+            </div>
+            <div class="plan-tree-wrap" data-ver="old" hidden>
               <div class="plan-tree" id="planTree"></div>
+            </div>
+            <div class="nt" data-ver="new">
+              <div class="nt-head">
+                <div class="nt-chips" id="ntChips"></div>
+                <button type="button" class="nt-iconbtn" aria-label="More options" tabindex="-1">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><circle cx="3.5" cy="8" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="12.5" cy="8" r="1.1"/></svg>
+                </button>
+              </div>
+              <div class="nt-wrap">
+                <div class="nt-tools">
+                  <div class="nt-search"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14" stroke-linecap="round"/></svg><span>Search Node</span></div>
+                  <div class="nt-layoutbtn"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="5" cy="12" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><path d="M7 11l5.6-3.5" stroke-linecap="round"/></svg><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.75 6 7.75l3-3"/></svg></div>
+                </div>
+                <div class="nt-tree" id="planTreeNew"></div>
+              </div>
+              <div class="nt-pins" id="ntPins"></div>
+              <div class="nt-status">
+                <div class="nt-status-l">
+                  <span class="nt-sbtn">Scenario 1<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.75 6 7.75l3-3"/></svg></span>
+                  <span class="nt-div"></span>
+                  <span class="nt-sbtn nt-pill">Net profit</span>
+                  <span class="nt-sbtn nt-pill is-sel">Revenue<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 3l6 6M9 3 3 9"/></svg></span>
+                  <span class="nt-sbtn nt-pill">Total cost<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 3l6 6M9 3 3 9"/></svg></span>
+                </div>
+                <div class="nt-status-r">Total : 42 Measures</div>
+              </div>
             </div>
           </section>
 
@@ -957,4 +989,4 @@
       </div>
 </div>
 <script src="js/icons.js"></script>
-<script src="js/app.js?v=20261125a"></script>
+<script src="js/app.js?v=20261209a"></script>
