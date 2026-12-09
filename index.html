@@ -5,7 +5,7 @@
 <meta name="description" content="Design, check, and share one theme for every sheet in a Fabric Planning workspace: Intelligence, Planning, and PowerTable.">
 <title>Fabric Planning Theme Studio</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="css/styles.css?v=20261209c">
+<link rel="stylesheet" href="css/styles.css?v=20261209e">
 
 
 <!-- ── Item header (the app's own title bar) ── -->
@@ -653,34 +653,13 @@
           </section>
 
           <section class="page-canvas" style="overflow:hidden;display:none;flex-direction:column" id="planTableView">
+            <!-- Planning Table (matches the product's table visual): title, ruler row and
+                 ruler column, one row field (DateKey), measures with a unit line, an "All"
+                 total and banded rows. Body built in JS. -->
+            <div class="pltbl-title" id="planTableTitle"></div>
             <div class="plan-table-scroll">
-              <table class="matrix plan-flat" id="planTable">
-                <thead>
-                  <tr class="plan-col-ruler-row">
-                    <th class="plan-ruler-triangle-cell"><svg viewBox="0 0 10 10" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1"><path d="M9.5 0.5L9.5 9.5L0.5 9.5Z"/></svg></th>
-                    <th class="plan-gap-spacer"></th>
-                    <th class="plan-col-ruler-cell"></th>
-                    <th class="plan-col-ruler-cell"></th>
-                    <th class="plan-col-ruler-cell"></th>
-                    <th class="plan-col-ruler-cell"></th>
-                  </tr>
-                  <tr class="plan-col-gap-row">
-                    <th class="plan-ruler-spacer"></th>
-                    <th class="plan-gap-spacer"></th>
-                    <th class="plan-col-gap"></th>
-                    <th class="plan-col-gap"></th>
-                    <th class="plan-col-gap"></th>
-                    <th class="plan-col-gap"></th>
-                  </tr>
-                  <tr>
-                    <th class="plan-ruler-cell plan-ruler-corner"></th>
-                    <th class="plan-gap"></th>
-                    <th class="lead">Name</th>
-                    <th class="lead">Name</th>
-                    <th>Sum of Enrollment in Thousands</th>
-                    <th>Sum of Credits</th>
-                  </tr>
-                </thead>
+              <table class="pltbl" id="planTable">
+                <thead id="planTableHead"></thead>
                 <tbody id="planTableBody"></tbody>
               </table>
             </div>
@@ -986,4 +965,4 @@
       </div>
 </div>
 <script src="js/icons.js"></script>
-<script src="js/app.js?v=20261209c"></script>
+<script src="js/app.js?v=20261209e"></script>

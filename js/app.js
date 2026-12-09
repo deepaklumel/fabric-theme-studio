@@ -2275,82 +2275,39 @@ buildAll();applyTheme();snapshotOrigin();checkDirty();updateDeleteBtn();
   };
 })();
 
-/* ── Planning Table view — flattened Group>Category hierarchy with
-   a ruler-like UI beside the table. */
+/* ── Planning Table view ──
+   Matches the product's table visual: a title, a ruler row over the columns
+   and a ruler column beside the rows (empty cells for column and row
+   actions), one row field (DateKey) and three measures. Measure headers
+   wrap to two lines ("Sum of" / field name, cut off with an ellipsis) over a
+   unit line ("in Millions"). "All" leads in bold; rows band from there.
+   Theme roles: title, headers and values in Text primary, unit line in
+   Text secondary; banded rows and the All row on Structural background,
+   the rest (and the whole visual) on Element background; ruler cells outlined in Outline 2; the header
+   underline and the row-field divider in Outline 1; ruler triangle in Icon. */
 (function(){
-  const body=document.getElementById('planTableBody');
-  if(!body)return;
-  const GROUPS=[
-    {name:'Hard Goods',cats:[
-      {name:'Electronics',sales:482.3,profit:86.4},
-      {name:'Home Appliances',sales:264.9,profit:47.8},
-      {name:'Automotive Accessories',sales:87.5,profit:15.8}
-    ]},
-    {name:'Soft Goods',cats:[
-      {name:'Apparel',sales:305.8,profit:54.3},
-      {name:'Footwear',sales:178.4,profit:31.0},
-      {name:'Personal Care',sales:143.2,profit:25.6}
-    ]},
-    {name:'Office & Living',cats:[
-      {name:'Furniture',sales:210.5,profit:38.9},
-      {name:'Office Supplies',sales:96.7,profit:17.2}
-    ]},
-    {name:'Sports & Leisure',cats:[
-      {name:'Sporting Goods',sales:132.6,profit:22.4},
-      {name:'Beauty & Wellness',sales:198.3,profit:35.6}
-    ]},
-    // Extra sample groups so the full-height sheet has no empty space below the grid.
-    {name:'Grocery',cats:[
-      {name:'Beverages',sales:156.2,profit:18.7},
-      {name:'Snacks',sales:121.9,profit:15.3},
-      {name:'Fresh Produce',sales:98.4,profit:9.6},
-      {name:'Dairy',sales:87.1,profit:8.2}
-    ]},
-    {name:'Kitchen & Dining',cats:[
-      {name:'Cookware',sales:114.8,profit:21.5},
-      {name:'Tableware',sales:72.6,profit:13.9},
-      {name:'Small Appliances',sales:139.3,profit:24.8}
-    ]},
-    {name:'Toys & Games',cats:[
-      {name:'Board Games',sales:64.5,profit:12.1},
-      {name:'Outdoor Play',sales:58.2,profit:10.4},
-      {name:'Puzzles',sales:31.7,profit:6.3}
-    ]},
-    {name:'Books & Media',cats:[
-      {name:'Books',sales:92.4,profit:14.6},
-      {name:'Music',sales:41.8,profit:7.2},
-      {name:'Movies',sales:38.5,profit:6.1}
-    ]},
-    {name:'Garden & Outdoor',cats:[
-      {name:'Garden Tools',sales:76.3,profit:13.8},
-      {name:'Patio Furniture',sales:118.6,profit:22.9},
-      {name:'Grills',sales:69.9,profit:12.7}
-    ]},
-    {name:'Health',cats:[
-      {name:'Vitamins',sales:83.2,profit:19.4},
-      {name:'First Aid',sales:27.6,profit:5.8}
-    ]},
-    {name:'Pet Supplies',cats:[
-      {name:'Pet Food',sales:101.7,profit:16.5},
-      {name:'Pet Toys',sales:34.9,profit:7.7}
-    ]},
-    {name:'Travel',cats:[
-      {name:'Luggage',sales:88.1,profit:17.3},
-      {name:'Travel Accessories',sales:29.4,profit:6.2}
-    ]}
-  ];
-  function fmt2(v){return v.toFixed(2);}
-  let totalSales=0,totalProfit=0;
-  let html='';
-  const rulerCells='<td class="plan-ruler-cell"></td><td class="plan-gap"></td>';
-  GROUPS.forEach(g=>{
-    g.cats.forEach(c=>{
-      totalSales+=c.sales;totalProfit+=c.profit;
-      html+=`<tr>${rulerCells}<td class="lead">${g.name}</td><td class="lead">${c.name}</td><td>${fmt2(c.sales)}</td><td>${fmt2(c.profit)}</td></tr>`;
-    });
-  });
-  html=`<tr class="plan-total">${rulerCells}<td class="lead">All</td><td class="lead"></td><td>${fmt2(totalSales)}</td><td>${fmt2(totalProfit)}</td></tr>`+html;
-  body.innerHTML=html;
+  const head=document.getElementById('planTableHead'),body=document.getElementById('planTableBody');
+  if(!head||!body)return;
+  const MEASURES=[{field:'ReturnAmount',unit:'in Millions'},{field:'ReturnQuantity',unit:'in Thousands'},{field:'SalesAmount',unit:'in Millions'}];
+  // The first 19 days as in the reference, then a steady, seeded series.
+  const FIRST=[[.12,.53,8.31],[.12,.51,8.33],[.12,.59,8.41],[.13,.51,8.23],[.14,.56,8.09],[.09,.43,8.66],[.12,.54,8.96],[.10,.49,8.28],[.11,.48,8.40],
+    [.14,.60,9.06],[.13,.46,8.92],[.14,.58,8.50],[.15,.56,9.20],[.11,.47,8.54],[.12,.52,8.88],[.14,.54,8.75],[.12,.53,8.92],[.11,.48,8.67],[.16,.63,8.73]];
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const rows=[];
+  for(let d=0;d<60;d++){
+    const dt=new Date(Date.UTC(2024,0,1+d)),key=dt.toISOString().slice(0,10)+' 00:00:00';
+    rows.push([key,...(FIRST[d]||[.09+rnd()*.07,.43+rnd()*.2,8.05+rnd()*1.2])]);
+  }
+  const tot=[1,2,3].map(k=>rows.reduce((a,r)=>a+r[k],0));
+  const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const title=document.getElementById('planTableTitle');
+  if(title)title.textContent='Sum of '+MEASURES.map(m=>m.field).join(', Sum of ')+' by DateKey';
+  const tri='<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1"><path d="M18.5 1.5v17h-17z"/></svg>';
+  head.innerHTML=`<tr class="pltbl-ruler"><th class="pltbl-corner">${tri}</th><th class="pltbl-gap"></th>${'<th class="pltbl-rc"></th>'.repeat(1+MEASURES.length)}</tr>
+    <tr class="pltbl-hdr"><th class="pltbl-rr"></th><th class="pltbl-gap"></th><th class="pltbl-dim">DateKey</th>${MEASURES.map(m=>`<th class="pltbl-m"><span class="pltbl-mn"><span>Sum of</span><span class="pltbl-ell">${m.field}</span></span><span class="pltbl-unit">${m.unit}</span></th>`).join('')}</tr>`;
+  const rr='<td class="pltbl-rr"></td><td class="pltbl-gap"></td>';
+  body.innerHTML=`<tr class="pltbl-all">${rr}<td class="pltbl-dim">All</td>${tot.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`+
+    rows.map(r=>`<tr>${rr}<td class="pltbl-dim"><span class="pltbl-ell">${r[0]}</span></td>${r.slice(1).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('');
 })();
 
 /* Shared helper: position a position:fixed dropdown (right-aligned to its

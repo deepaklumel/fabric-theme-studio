@@ -1364,27 +1364,6 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
      node shadow .......................... colour --text-color; offsets, blur and opacity hard-coded */
 .plan-tree-wrap{flex:1;min-height:0;overflow:auto;background:var(--canvas-bg);display:flex}
 .plan-table-scroll{flex:1;min-height:0;overflow:auto;background:var(--canvas-bg)}
-#planTable{width:100%;border-collapse:separate;border-spacing:0}
-#planTable thead th{background:var(--canvas-bg);border:1px solid var(--out2)}
-#planTable thead th.plan-gap{border:none;background:transparent}
-#planTable tbody td{border-left:1px solid var(--out2);border-bottom:1px solid var(--out2)}
-#planTable tbody tr td:last-child{border-right:1px solid var(--out2)}
-#planTable tbody tr:nth-child(odd) td{background:var(--struct-bg)}
-#planTable tbody tr:nth-child(even) td{background:var(--canvas-bg)}
-#planTable tr.plan-total td{font-weight:600}
-#planTable thead tr:last-child th{border-bottom:1px solid var(--out1)}
-#planTable thead tr:last-child th.plan-gap{border-bottom:none!important}
-#planTable .plan-ruler-cell{width:24px;padding:4px;text-align:center;color:var(--struct-icon)}
-#planTable td.plan-gap,#planTable th.plan-gap{width:14px;padding:0!important;border:none!important;background:transparent!important}
-#planTable td.plan-ruler-cell{border:1px solid var(--out2);background:var(--canvas-bg)!important}
-#planTable .plan-ruler-spacer,#planTable .plan-gap-spacer,#planTable .plan-ruler-triangle-cell{padding:0!important;border:none!important;background:transparent!important}
-#planTable .plan-ruler-spacer,#planTable .plan-ruler-triangle-cell{width:24px}
-#planTable .plan-gap-spacer{width:14px}
-#planTable .plan-ruler-triangle-cell{text-align:center;vertical-align:middle;padding:2px;color:var(--struct-icon)}
-#planTable .plan-col-ruler-row th.plan-col-ruler-cell{height:24px;padding:0;border:1px solid var(--out2);background:var(--canvas-bg)}
-#planTable .plan-ruler-corner{vertical-align:middle;text-align:center;padding:4px;color:var(--struct-icon)}
-#planTable .plan-col-gap-row th.plan-col-gap{height:14px;padding:0;border:none!important;background:transparent!important}
-#planTable thead tr:last-child th{padding-top:16px;padding-bottom:16px}
 .plan-tree{position:relative;margin:auto;flex:none}
 /* Node anatomy (measured off the Planning tree visual):
      head  — title 12.5/600, then the primary measure 11.5/700
@@ -1554,3 +1533,31 @@ table.pt-ct td.pt-ct-ro{color:color-mix(in srgb,var(--text-color) 65%,var(--canv
 .nt-pill{border:1px solid var(--out2);background:var(--el-bg)}
 .nt-pill.is-sel{background:var(--out2);font-weight:600}
 .nt-div{width:1px;height:20px;background:var(--out2)}
+
+
+/* ── Planning Table (product table visual). Theme roles in the JS header comment. ── */
+#planTableView,#planTableView .plan-table-scroll{background:var(--el-bg)}
+.pltbl-title{flex:none;padding:16px 16px 10px;font-family:var(--font-family);font-size:13px;line-height:18px;color:var(--text-color);background:var(--el-bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pltbl{border-collapse:separate;border-spacing:0;margin:0 0 0 10px;table-layout:fixed;font-family:var(--font-family);font-size:14px;color:var(--text-color)}
+.pltbl th,.pltbl td{padding:0;font-weight:400;white-space:nowrap;box-sizing:border-box}
+.pltbl .pltbl-gap{width:6px;min-width:6px;border:0;background:transparent}
+.pltbl-corner{width:20px;height:20px;padding:0;vertical-align:bottom;text-align:left;color:var(--struct-icon)}
+.pltbl-corner svg{display:block}
+.pltbl-ruler th.pltbl-rc{height:20px;border:1px solid var(--out2);border-left-width:0}
+.pltbl-ruler th.pltbl-rc:nth-child(3){border-left-width:1px}
+.pltbl-hdr th{padding-top:5px}
+.pltbl .pltbl-rr{width:20px;min-width:20px;border:1px solid var(--out2);border-top-width:0;background:var(--el-bg)}
+.pltbl-hdr .pltbl-rr{border-top-width:1px}
+.pltbl-dim{width:120px;max-width:120px;text-align:left;padding:0 10px 0 9px!important;border-right:1px solid var(--out1)}
+.pltbl-m{width:80px;max-width:80px;text-align:right;vertical-align:bottom;padding:0 4px 3px 0!important}
+.pltbl-hdr th{height:58px;border-bottom:1px solid var(--out1);background:var(--el-bg)}
+.pltbl-hdr .pltbl-dim{vertical-align:middle;font-weight:400}
+.pltbl-mn{display:flex;flex-direction:column;align-items:flex-end;line-height:18px}
+.pltbl-mn>span{max-width:100%}
+.pltbl-ell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pltbl-unit{display:block;font-size:12px;line-height:15px;color:var(--text-secondary)}
+.pltbl tbody td{height:26px;text-align:right;padding:0 6px 0 0;font-variant-numeric:tabular-nums}
+.pltbl tbody td.pltbl-dim{text-align:left}
+.pltbl tbody tr:nth-child(odd) td:not(.pltbl-rr):not(.pltbl-gap){background:var(--struct-bg)}
+.pltbl tbody tr:nth-child(even) td:not(.pltbl-rr):not(.pltbl-gap){background:var(--el-bg)}
+.pltbl-all td{font-weight:600}
